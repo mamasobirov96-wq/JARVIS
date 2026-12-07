@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="JARVIS">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>JARVIS — Personal AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07111f;--panel:#0d1b2d;--line:#1d3853;--cyan:#62d9f5;--muted:#91a9bf}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 50% 12%,#12304a 0,#07111f 42%,#050b14 100%);color:#eaf7ff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    .app{max-width:680px;margin:auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);min-height:100vh;display:flex;flex-direction:column}
+    header{display:flex;justify-content:space-between;align-items:center}.brand{letter-spacing:.24em;font-size:13px;color:var(--cyan);font-weight:700}.status{font-size:11px;color:#8ce8bf;border:1px solid #24533f;padding:6px 9px;border-radius:20px}
+    .hero{text-align:center;padding:35px 0 24px}.orb{width:154px;height:154px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;background:radial-gradient(circle,#163f5c 0,#0a1c30 48%,#07111f 70%);border:1px solid #3d9bbd;box-shadow:0 0 25px #1a9fc655,inset 0 0 30px #1a9fc633;position:relative}
+    .orb:before,.orb:after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid #4ac9ef55}.orb:after{inset:-17px;border-color:#4ac9ef22}
+    .core{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e6ffff,#60d9f5 25%,#0879a8 65%,#06233b);box-shadow:0 0 32px #42cffa;animation:pulse 3s ease-in-out infinite}
+    @keyframes pulse{50%{transform:scale(1.09);box-shadow:0 0 48px #42cffa}}
+    h1{font-size:25px;letter-spacing:.18em;margin:0 0 7px} .sub{font-size:12px;color:var(--muted);letter-spacing:.14em}
+    .section{font-size:11px;color:#7e9ab3;letter-spacing:.16em;margin:8px 0 12px}
+    .chat{background:#091727aa;border:1px solid var(--line);border-radius:18px;padding:14px;min-height:190px;flex:1;max-height:42vh;overflow:auto}
+    .msg{padding:11px 13px;border-radius:14px;margin:8px 0;line-height:1.45;font-size:14px;white-space:pre-wrap;max-width:90%}.jarvis{background:#10263a;border:1px solid #1c4963;margin-right:auto}.user{background:#12415a;border:1px solid #267394;margin-left:auto}
+    .composer{display:flex;gap:8px;margin-top:12px}.composer input{min-width:0;flex:1;background:#0d1b2d;border:1px solid var(--line);border-radius:14px;padding:14px;color:white;font-size:15px;outline:none}.btn{border:1px solid #28718d;background:#103149;color:#dffaff;border-radius:14px;padding:0 15px;font-size:17px}.btn:active{transform:scale(.97)}
+    .hint{color:#7893aa;font-size:11px;text-align:center;margin:10px 0 0}.tools{display:flex;gap:8px;margin-top:13px}.tools button{flex:1;background:#0b1a2a;border:1px solid var(--line);color:#a9c5d9;border-radius:12px;padding:11px 6px;font-size:12px}
+    footer{text-align:center;color:#56728b;font-size:10px;margin-top:16px;letter-spacing:.12em}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div class="brand">J.A.R.V.I.S.</div><div class="status">● LOCAL MODE</div></header>
+  <section class="hero">
+    <div class="orb"><div class="core"></div></div>
+    <h1>JARVIS</h1><div class="sub">PERSONAL INTELLIGENCE SYSTEM</div>
+  </section>
+  <div class="section">CONVERSATION</div>
+  <main class="chat" id="chat" aria-live="polite">
+    <div class="msg jarvis">Salom. Men JARVIS interfeysining birinchi versiyasiman. Hozircha suhbatlar ushbu qurilmada saqlanadi. AI miyamni keyingi bosqichda ulaymiz.</div>
+  </main>
+  <form class="composer" id="form">
+    <input id="message" autocomplete="off" placeholder="JARVISga xabar yoz..." aria-label="Xabar">
+    <button class="btn" type="submit" aria-label="Yuborish">➤</button>
+    <button class="btn" type="button" id="mic" aria-label="Ovoz bilan yozish">🎙</button>
+  </form>
+  <div class="hint" id="hint">Matn yozing yoki mikrofonni sinab ko‘ring</div>
+  <div class="tools">
+    <button id="memory">🧠 Xotira</button><button id="clear">↺ Suhbatni tozalash</button>
+  </div>
+  <footer>JARVIS MOBILE · VERSION 0.1 · PRIVATE FIRST</footer>
+</div>
+<script>
+const chat=document.getElementById('chat'), form=document.getElementById('form'), input=document.getElementById('message'), hint=document.getElementById('hint');
+const KEY='jarvis-mobile-chat-v1';
+function add(text,who,save=true){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;if(save)persist();}
+function persist(){localStorage.setItem(KEY,JSON.stringify([...chat.querySelectorAll('.msg')].map(x=>({text:x.textContent,who:x.classList.contains('user')?'user':'jarvis'}))));}
+function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');if(a.length){chat.innerHTML='';a.forEach(x=>add(x.text,x.who,false));}}catch(e){}}
+load();
+form.addEventListener('submit',e=>{e.preventDefault();const t=input.value.trim();if(!t)return;add(t,'user');input.value='';add('Xabaringiz saqlandi. Hozircha AI server ulanmagan; keyingi bosqichda JARVISning haqiqiy AI miyasini ulaymiz.','jarvis');});
+document.getElementById('clear').onclick=()=>{if(confirm('Ushbu qurilmadagi suhbat tarixini tozalaysizmi?')){chat.innerHTML='';localStorage.removeItem(KEY);add('Suhbat tarixi tozalandi. Yangi suhbatni boshlashimiz mumkin.','jarvis');}};
+document.getElementById('memory').onclick=()=>{let n=0;try{n=JSON.parse(localStorage.getItem(KEY)||'[]').length}catch(e){}alert('JARVIS xotirasi\\n\\nSaqlangan chat yozuvlari: '+n+'\\nSaqlash joyi: ushbu iPhone brauzerining lokal xotirasi.\\n\\nBu hali sinxronlanadigan uzoq muddatli AI xotirasi emas.');};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.getElementById('mic').onclick=()=>{if(!SR){hint.textContent='Bu Safari versiyasida ovozdan matnga funksiya mavjud emas. Klaviaturadagi diktovkadan foydalanishingiz mumkin.';return;}const r=new SR();r.lang='uz-UZ';r.interimResults=false;r.onstart=()=>hint.textContent='Tinglayapman…';r.onerror=()=>hint.textContent='Mikrofon ishlamadi. Brauzer ruxsatlarini tekshiring.';r.onend=()=>hint.textContent='Matn yozing yoki mikrofonni sinab ko‘ring';r.onresult=e=>{input.value=e.results[0][0].transcript;};r.start();};
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body></html>
